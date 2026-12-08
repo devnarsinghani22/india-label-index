@@ -201,3 +201,18 @@ Code: MIT. Data: derived from Open Food Facts under the [Open Database License (
 Narsinghani, D. (2026). India Label Index 2026: What 3,798 Indian food labels say about sugar and salt. https://devnarsinghani22.github.io/india-label-index/. Data from Open Food Facts (ODbL). https://doi.org/10.5281/zenodo.23245061
 
 DOI: [10.5281/zenodo.24225977](https://doi.org/10.5281/zenodo.24225977) (Zenodo, release v1.4). All versions: [10.5281/zenodo.23245061](https://doi.org/10.5281/zenodo.23245061).
+
+BibTeX:
+
+```bibtex
+@dataset{narsinghani_2026_india_label_index,
+  author    = {Narsinghani, Dev},
+  title     = {India Label Index 2026: What 3,798 Indian food labels say about sugar and salt},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.23245061},
+  url       = {https://doi.org/10.5281/zenodo.23245061}
+}
+```
+
+Author ORCID: [0009-0001-7941-6724](https://orcid.org/0009-0001-7941-6724)
