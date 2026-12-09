@@ -94,6 +94,10 @@ CLASS_RE = re.compile(r"(?:sweetn?e(?:r|ners?|rs|ning\s+agents?)|humectants?|pol
                       r"\s*(?:\(i+v?\)|\(v\))?\s*[:\-]?\s*$", re.I)
 INS_INSIDE_RE = re.compile(r"(?<![A-Za-z])INS\b|(?<![A-Za-z0-9])E\s?-?\d{3}", re.I)
 DIET_NAME_RE = re.compile(r"\b(?:diet|sugar[\s-]*free|sugarfree|zero(?:\s+sugar)?|no\s+(?:added\s+)?sugar|lite|light|unsweetened|keto)\b", re.I)
+# 9 Dec 2026 (backlog 20d): DIET_NAME_RE's 72 mix sugar claims with lite/light/unsweetened/keto names and with 'diet'
+# snacks and 'Zero Maida' breads. These two split it (sugar word first, then diet/zero without one, then the rest).
+SUGAR_WORD_RE = re.compile(r"\b(?:sugar[\s-]*free|sugarfree|zero\s+sugar|no\s+(?:added\s+)?sugar)\b", re.I)
+DIET_ZERO_RE = re.compile(r"\b(?:diet|zero)\b", re.I)
 WARN_TEXT_RE = re.compile(r"not\s+recommended\s+for\s+children|phenylketonur|contains?\s+(?:added\s+)?(?:artificial|non[\s-]?caloric)\s+sweetn?e|"
                           r"calorie\s+conscious|this\s+contains\s+(?:aspartame|acesulfame|sucralose|saccharin)", re.I)
 WARN_TAG_RE = re.compile(r"children|sweetener|phenylketon", re.I)
@@ -248,6 +252,7 @@ def main():
     selftest()
     acc = defaultdict(lambda: defaultdict(list))   # acc[group][country] -> records
     india_named, india_warn = [], []
+    india_named_split, named_audit = defaultdict(list), []
     seen = set()
     text_vs_tag = Counter()
     with (HERE / "data" / "off_india.csv").open(encoding="utf-8", newline="") as f:
@@ -265,6 +270,11 @@ def main():
                 name = " ".join((r.get(k) or "") for k in ("product_name", "abbreviated_product_name", "generic_name"))
                 if DIET_NAME_RE.search(name):
                     india_named.append(rec)
+                    # 9 Dec 2026 split (backlog 20d): which kind of name word matched. Additive; the old key is untouched.
+                    kind = ("sugar_word" if SUGAR_WORD_RE.search(name) else
+                            "diet_or_zero_only" if DIET_ZERO_RE.search(name) else "lite_light_unsweetened_keto_only")
+                    india_named_split[kind].append(rec)
+                    named_audit.append((kind, code, name.strip()[:80], sorted(rec["intense"]), sorted(rec["polyol"]), rec["sugar"]))
                 if rec["intense"]:
                     text_vs_tag["intense_by_text"] += 1
                     text_vs_tag["also_tagged_by_off"] += bool({x for x in rec["tag"] if KIND[x] == "intense"})
@@ -325,8 +335,27 @@ def main():
                 "how many packs print the statement, not a measure of it."}
     out["india_text_vs_tag"] = dict(text_vs_tag, note="Indian English lists where the matcher finds an intense sweetener, and how "
                                                       "many of those Open Food Facts also tagged (additives_tags).")
+
+    def named_block(recs):
+        k = len(recs)
+        return {"n": k, "intense": share(sum(bool(p["intense"]) for p in recs), k),
+                "polyol_only": share(sum(bool(p["polyol"]) and not p["intense"] for p in recs), k),
+                "no_sweetener_found": share(sum(not (p["intense"] or p["polyol"]) for p in recs), k),
+                "names_an_added_sugar": share(sum(p["sugar"] for p in recs), k),
+                "in_soft_drinks": sum("soft_drinks" in p["groups"] for p in recs)}
+    out["india_named_split"] = {
+        **{kind: named_block(india_named_split[kind]) for kind in ("sugar_word", "diet_or_zero_only", "lite_light_unsweetened_keto_only")},
+        "note": "Added 9 Dec 2026. The 72 in india_named_diet_zero_sugar_free split by the name word: sugar_word = sugar free, "
+                "sugarfree, zero sugar, no sugar, no added sugar; diet_or_zero_only = diet or zero with no sugar word (this "
+                "includes diet snacks and 'zero maida' breads, which are not sugar claims); the rest = lite, light, "
+                "unsweetened or keto only. Matcher counts, not eye-read: in sugar_word the matcher misses one list that prints "
+                "'SMEETENERS (955, 950)' and reads 'Zero Sugar Sweetener' in one list as an added sugar. Small n: read as rough."}
+    assert sum(v["n"] for k, v in out["india_named_split"].items() if k != "note") == nn
     OUT.mkdir(exist_ok=True)
     (OUT / "sweeteners.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (OUT / "sweeteners_named_audit.txt").write_text(
+        "kind | code | name | intense | polyol | added_sugar (matcher)\n"
+        + "\n".join(" | ".join(map(str, row)) for row in sorted(named_audit)) + "\n", encoding="utf-8")
 
     table = []
     for g, byc in out["categories"].items():

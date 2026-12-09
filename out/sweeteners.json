@@ -1865,8 +1865,8 @@
       "sorbitol": 9,
       "maltitol": 5,
       "isomalt": 1,
-      "xylitol": 1,
-      "mannitol": 1
+      "mannitol": 1,
+      "xylitol": 1
      }
     },
     "tag": {
@@ -3300,5 +3300,80 @@
   "intense_by_text": 181,
   "also_tagged_by_off": 151,
   "note": "Indian English lists where the matcher finds an intense sweetener, and how many of those Open Food Facts also tagged (additives_tags)."
+ },
+ "india_named_split": {
+  "sugar_word": {
+   "n": 19,
+   "intense": {
+    "k": 12,
+    "n": 19,
+    "pct": 63.2
+   },
+   "polyol_only": {
+    "k": 3,
+    "n": 19,
+    "pct": 15.8
+   },
+   "no_sweetener_found": {
+    "k": 4,
+    "n": 19,
+    "pct": 21.1
+   },
+   "names_an_added_sugar": {
+    "k": 3,
+    "n": 19,
+    "pct": 15.8
+   },
+   "in_soft_drinks": 5
+  },
+  "diet_or_zero_only": {
+   "n": 18,
+   "intense": {
+    "k": 6,
+    "n": 18,
+    "pct": 33.3
+   },
+   "polyol_only": {
+    "k": 0,
+    "n": 18,
+    "pct": 0.0
+   },
+   "no_sweetener_found": {
+    "k": 12,
+    "n": 18,
+    "pct": 66.7
+   },
+   "names_an_added_sugar": {
+    "k": 7,
+    "n": 18,
+    "pct": 38.9
+   },
+   "in_soft_drinks": 7
+  },
+  "lite_light_unsweetened_keto_only": {
+   "n": 35,
+   "intense": {
+    "k": 3,
+    "n": 35,
+    "pct": 8.6
+   },
+   "polyol_only": {
+    "k": 1,
+    "n": 35,
+    "pct": 2.9
+   },
+   "no_sweetener_found": {
+    "k": 31,
+    "n": 35,
+    "pct": 88.6
+   },
+   "names_an_added_sugar": {
+    "k": 11,
+    "n": 35,
+    "pct": 31.4
+   },
+   "in_soft_drinks": 0
+  },
+  "note": "Added 9 Dec 2026. The 72 in india_named_diet_zero_sugar_free split by the name word: sugar_word = sugar free, sugarfree, zero sugar, no sugar, no added sugar; diet_or_zero_only = diet or zero with no sugar word (this includes diet snacks and 'zero maida' breads, which are not sugar claims); the rest = lite, light, unsweetened or keto only. Matcher counts, not eye-read: in sugar_word the matcher misses one list that prints 'SMEETENERS (955, 950)' and reads 'Zero Sugar Sweetener' in one list as an added sugar. Small n: read as rough."
  }
 }
